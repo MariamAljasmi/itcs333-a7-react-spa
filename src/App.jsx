@@ -21,6 +21,8 @@ function ItemDetail({ item }) {
     <div>
       <h2>{item.name}</h2>
       <p>ID: {item.id}</p>
+      {item.price !== undefined && <p>price: {item.price}</p>}
+      {item.stock !== undefined && <p>stock: {item.stock}</p>}
       {item.description !== undefined && <p>{item.description}</p>}
     </div>
   );
