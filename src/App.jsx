@@ -84,14 +84,34 @@ export default function App() {
     loadItems();
   }, []);
 
-  async function handleAdd(payload) {
+async function handleAdd(payload) {
     const res = await fetch('/api/items', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error('Failed to add item');
-    await loadItems();
+    const created = await res.json().catch(() => null);
+    const createdItem = created?.data ?? created?.item ?? created;
+
+    try {
+      const listRes = await fetch('/api/items');
+      if (listRes.ok) {
+        const data = await listRes.json();
+        const nextItems = Array.isArray(data) ? data : data.items ?? data.data ?? [];
+        if (createdItem?.name && !nextItems.some((i) => i.name === createdItem.name)) {
+          setItems([...nextItems, createdItem]);
+          return;
+        }
+        setItems(nextItems);
+        return;
+      }
+    } catch {
+    }
+
+    if (createdItem?.name) {
+      setItems((prev) => [...prev, { id: createdItem.id ?? Date.now(), ...createdItem }]);
+    }
   }
 
   return (
